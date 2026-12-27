@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>За столом · Выбор места встречи</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap"><strong><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="18" fill="#ffb476"/><path d="M11 8v7q3 5 6 0V8m-3 0v20m10 0V8q-5 4-4 11h4" fill="none" stroke="#173d34" stroke-width="2" stroke-linecap="round"/></svg>За столом</strong><span>Москва · Учебный проект</span></div></header>
+<main class="wrap">
+<h1>Где встретимся?</h1>
+<p>Введите название улицы. Остальные поля можно оставить пустыми.</p>
+<form id="filters" autocomplete="off">
+<label>Улица<input id="street" type="text" placeholder="Например, Тверская" required></label>
+<label>День недели<select id="day"><option value="" selected>Любой день</option><option>Понедельник</option><option>Вторник</option><option>Среда</option><option>Четверг</option><option>Пятница</option><option>Суббота</option><option>Воскресенье</option></select></label>
+<label>С<input id="start" type="time"></label>
+<label>До<input id="end" type="time"></label>
+<fieldset><legend>Тип заведения</legend><label><input id="cafe" value="Кафе" type="checkbox">Кафе</label><label><input id="restaurant" value="Ресторан" type="checkbox">Рестораны</label><label><input type="checkbox" value="Бар">Бары</label><label><input type="checkbox" value="Пекарня">Пекарни</label></fieldset>
+<button>Найти места</button>
+</form>
+<p id="error" role="alert"></p>
+<section id="results" hidden>
+<h2 id="summary" tabindex="-1"></h2>
+<p id="criteria"></p>
+<div class="layout">
+<div id="list"></div>
+<div class="map" role="group" aria-label="Схема расположения заведений">
+<svg viewBox="0 0 600 420" preserveAspectRatio="none" aria-hidden="true">
+<defs><pattern id="blocks" width="115" height="97" patternUnits="userSpaceOnUse" patternTransform="rotate(-16)">
+<rect width="115" height="97" fill="#faf8ef"/><rect x="4" y="4" width="107" height="89" rx="8" fill="#eae6d9"/>
+<path fill="#ddd8c9" d="M12 12h52v15H28v24H12zM73 12h29v46H87V29H73zM13 62h25v22H13zM48 44h24v22h30v18H48z"/></pattern></defs>
+<rect width="600" height="420" fill="url(#blocks)"/>
+<path fill="#c2dbad" d="M0 0h145l-24 64-89 27L0 76zM600 420H440l-19-65 117-37 62 30zM245 190l68-20 17 51-69 21z"/>
+<g fill="none" stroke="#fffdf7"><path stroke-width="15" d="M35 0L212 420M350 0L470 420M600 269L63 420M0 185L600 18"/><path stroke-width="26" d="M-5 112H605M-5 302H605"/></g>
+<path d="M0 210h600" stroke="white" stroke-width="32"/><path d="M0 210h600" stroke="#f6c18a" stroke-width="24"/>
+<g text-anchor="middle" fill="#504737" font-size="16" font-family="Arial" font-weight="bold"><text id="streetLabel" x="300" y="215"></text></g>
+</svg>
+<div id="pins"></div><small>Условная схема · Без масштаба</small>
+</div></div></section>
+<footer>Названия, адреса и расписания заведений вымышлены. Сервис не бронирует столики.</footer>
+</main>
+<dialog id="card" aria-labelledby="name">
+<button id="close" aria-label="Закрыть">×</button>
+<b id="kind"></b><h2 id="name"></h2>
+<p id="address"></p><p id="hours"></p>
+<div id="details"></div>
+<button id="choose">Выбрать для встречи</button>
+<button id="back">Вернуться к списку</button>
+</dialog>
+</body></html>
+
+
