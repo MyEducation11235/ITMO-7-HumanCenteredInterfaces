@@ -1,6 +1,35 @@
 const get = id => document.getElementById(id);
 const form = get('filters');
 const card = get('card');
+const counterId = 115918239;
+const debugEvents = new URLSearchParams(location.search).get('debug') === '1';
+const sendEvents = counterId > 0 && !debugEvents &&
+  location.hostname === 'myeducation11235.github.io';
+let searchId = 0;
+let sequence = 0;
+if(sendEvents){
+  window.ym = window.ym || function(){ (window.ym.a ||= []).push(arguments); };
+  window.ym.l = Date.now();
+  const src = 'https://mc.yandex.ru/metrika/tag.js?id=' + counterId;
+  if(!Array.from(document.scripts).some(script => script.src === src)){
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = src;
+    document.head.append(script);
+  }
+  window.ym(counterId,'init',{
+    ssr:true, webvisor:true, clickmap:true, ecommerce:'dataLayer',
+    referrer:document.referrer, url:location.href, accurateTrackBounce:true, trackLinks:true
+  });
+}
+function track(event,params = {}){
+  const data = {step_no:++sequence,...params};
+  if(debugEvents) console.log(event,data);
+  if(sendEvents){
+    try { window.ym(counterId,'reachGoal',event,data); }
+    catch(error){ console.warn('Ошибка Метрики',error); }
+  }
+}
 const cafe = 'Кафе', restaurant = 'Ресторан', bar = 'Бар', bakery = 'Пекарня';
 // Название, тип, дом, часы по будням и выходным. Запятая разделяет смены.
 const streets = {
@@ -91,7 +120,13 @@ function meeting(q){
     q.start ? 'с ' + q.start : q.end ? 'до ' + q.end : '';
   return [q.day,time].filter(Boolean).join(' · ');
 }
-function showCard(p,q){
+// Условия задания неизменны, даже если пользователь пропустил фильтры.
+function fitsTask(p){
+  return p.street === 'Арбат' && [cafe,restaurant].includes(p.type) &&
+    matchesTime(p.weekend,{start:'17:00',end:'19:00'});
+}
+function showCard(p,q,source){
+  const details = {search_id:q.id,place:p.name,source,match:Number(fitsTask(p))};
   get('kind').textContent = p.type;
   get('name').textContent = p.name;
   get('address').textContent = 'Москва, ' + address(p);
@@ -107,8 +142,10 @@ function showCard(p,q){
     get('details').textContent = meeting(q);
     get('choose').hidden = true;
     get('back').focus();
+    track('place_confirm',details);
   };
   card.showModal();
+  track('card_open',details);
 }
 get('close').onclick = get('back').onclick = () => card.close();
 
@@ -136,10 +173,12 @@ function render(q){
     pin.setAttribute('aria-label',p.name + ', ' + address(p));
     pin.style.left = p.x + '%';
     pin.style.top = (y-13)/420*100 + '%';
-    item.onclick = pin.onclick = () => showCard(p,q);
+    item.onclick = () => showCard(p,q,'list');
+    pin.onclick = () => showCard(p,q,'map');
     list.append(item);
     pins.append(pin);
   });
+  track('search_results',{search_id:q.id,total:found.length,matched:found.filter(fitsTask).length});
 }
 
 form.oninput = () => {
@@ -149,12 +188,18 @@ form.oninput = () => {
 form.onsubmit = event => {
   event.preventDefault();
   const q = readFilters();
+  q.id = ++searchId;
+  const invalidTime = q.start && q.end && q.start >= q.end;
+  track('search_submit',{search_id:q.id,street:q.street || 'unknown',
+    day:q.day || 'any',start:q.start || 'any',end:q.end || 'any',
+    types:q.types.join(', ') || 'all',
+    status:!q.street ? 'unknown_street' : invalidTime ? 'invalid_time' : 'ok'});
   if(!q.street){
     get('error').textContent = 'Улица не найдена. Доступные улицы в Москве — ' + Object.keys(streets).join(', ') + '.';
     get('street').focus();
     return;
   }
-  if(q.start && q.end && q.start >= q.end){
+  if(invalidTime){
     get('error').textContent = 
       'Время окончания должно быть позже начала в пределах одного дня.';
     return;
@@ -162,6 +207,7 @@ form.onsubmit = event => {
   render(q);
   get('summary').focus();
 };
+track('site_open');
 
 
 
